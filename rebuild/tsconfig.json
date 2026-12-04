@@ -1,13 +1,23 @@
 {
   "compilerOptions": {
-    "target": "ES2026", "lib": ["ES2026"],
+    "target": "ES2026",
+    "lib": [
+      "ES2026"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "useDefineForClassFields": true
   },
-  "include": ["src/**/*.ts", "contract.ts", "cameraui.config.ts"]
+  "include": [
+    "src/**/*.ts",
+    "contract.ts",
+    "cameraui.config.ts"
+  ]
 }
