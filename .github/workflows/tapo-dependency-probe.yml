@@ -33,13 +33,15 @@ jobs:
           for dir in . rebuild; do
             (
               cd "$dir"
-              npm pkg set 'overrides.engine.io-client.ws=8.23.1'
+              node -e 'const fs=require("node:fs");const p=require("./package.json");p.overrides={...p.overrides,ws:"8.23.1"};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+String.fromCharCode(10))'
               npm install -D -E @camera.ui/sdk@1.5.2 @camera.ui/cli@0.2.4 @types/node@26.6.11
+              npm install --package-lock-only
               npm ci
               npm ls ws tar esbuild
+              node -e 'const p=require("./package-lock.json").packages;for(const [k,v] of Object.entries(p))if(k.endsWith("/ws")&&v.version!=="8.23.1")throw Error("Unexpected ws "+v.version)'
             )
           done
-          node --input-type=commonjs -e 'const fs=require("node:fs");for(const f of ["tsconfig.json","rebuild/tsconfig.json"]){const x=JSON.parse(fs.readFileSync(f));x.compilerOptions.useDefineForClassFields=true;fs.writeFileSync(f,JSON.stringify(x,null,2)+"\\n")}'
+          node --input-type=commonjs -e 'const fs=require("node:fs");for(const f of ["tsconfig.json","rebuild/tsconfig.json"]){const x=JSON.parse(fs.readFileSync(f));x.compilerOptions.useDefineForClassFields=true;fs.writeFileSync(f,JSON.stringify(x,null,2)+String.fromCharCode(10))}'
           npm run typecheck && npm test
           (cd rebuild && npm exec -- cui bundle)
           npm audit --audit-level=high
