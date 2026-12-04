@@ -1,0 +1,86 @@
+name: Tapo dependency compatibility (isolated)
+on:
+  push:
+    branches: [experiment/tapo-dependencies-es2026]
+permissions:
+  contents: read
+jobs:
+  node-sdk:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26.14.0'
+      - name: Validate exact published packages and regenerate lockfiles
+        run: |
+          set -euo pipefail
+          test "$(node -p 'process.versions.node')" = 26.14.0
+          npm view @camera.ui/sdk@1.5.2 version peerDependencies --json
+          npm view @camera.ui/cli@0.2.3 version peerDependencies --json
+          npm view @types/node@26.6.11 version
+          npm ci
+          (cd rebuild && npm ci)
+          npm run typecheck && npm test
+          for dir in . rebuild; do
+            (cd "$dir" && npm install -D -E @camera.ui/sdk@1.5.2 @camera.ui/cli@0.2.3 @types/node@26.6.11 && npm ci)
+          done
+          npm run typecheck && npm test
+          (cd rebuild && npm exec -- cui bundle)
+          npm audit --audit-level=high
+          if [[ "$RUNNER_ARCH" == X64 ]]; then
+            echo TAPO_NPM_DIFF_BEGIN
+            git diff --no-color -- package.json package-lock.json rebuild/package.json rebuild/package-lock.json
+            echo TAPO_NPM_DIFF_END
+          fi
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26.14.0'
+      - name: Test synchronized worker version pins and isolated environment
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          files = ['python/requirements.txt','python/tapo_worker.py','scripts/setup-telemetry.mjs','src/index.ts','rebuild/src/index.ts','tests/rebuild-dependency-contract.test.ts','tests/test_worker_ipc.py']
+          for name in files:
+              p = Path(name)
+              s = p.read_text()
+              s = s.replace('3.4.32','3.4.43').replace('0.12.0','0.13.0')
+              s = s.replace(r'3\.4\.32',r'3\.4\.43').replace(r'0\.12\.0',r'0\.13\.0')
+              p.write_text(s)
+          PY
+          node scripts/embed-worker.mjs
+          python -m pip install -r python/requirements.txt
+          python -m pip check
+          python -c 'from importlib.metadata import version; from kasa.transports import KlapTransport, KlapTransportV2; from pytapo import Tapo; assert version("pytapo") == "3.4.43"; assert version("python-kasa") == "0.13.0"'
+          python -m unittest discover -s tests -p 'test_*.py' -v
+          npm ci
+          (cd rebuild && npm ci)
+          npm run typecheck && npm test
+          (cd rebuild && npm exec -- cui bundle)
+          if [[ "$RUNNER_ARCH" == X64 ]]; then
+            echo TAPO_PY_DIFF_BEGIN
+            git diff --no-color -- python scripts/setup-telemetry.mjs src rebuild/src tests
+            echo TAPO_PY_DIFF_END
+          fi
