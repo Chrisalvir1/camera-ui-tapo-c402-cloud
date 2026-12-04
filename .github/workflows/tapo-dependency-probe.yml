@@ -29,16 +29,24 @@ jobs:
           npm ci
           (cd rebuild && npm ci)
           npm run typecheck && npm test
+          npm view ws@8.23.1 version
           for dir in . rebuild; do
-            (cd "$dir" && npm install -D -E @camera.ui/sdk@1.5.2 @camera.ui/cli@0.2.4 @types/node@26.6.11 && npm ci)
+            (
+              cd "$dir"
+              npm pkg set 'overrides.engine.io-client.ws=8.23.1'
+              npm install -D -E @camera.ui/sdk@1.5.2 @camera.ui/cli@0.2.4 @types/node@26.6.11
+              npm ci
+              npm ls ws tar esbuild
+            )
           done
+          node --input-type=commonjs -e 'const fs=require("node:fs");for(const f of ["tsconfig.json","rebuild/tsconfig.json"]){const x=JSON.parse(fs.readFileSync(f));x.compilerOptions.useDefineForClassFields=true;fs.writeFileSync(f,JSON.stringify(x,null,2)+"\\n")}'
           npm run typecheck && npm test
           (cd rebuild && npm exec -- cui bundle)
           npm audit --audit-level=high
           (cd rebuild && npm audit --audit-level=high)
           if [[ "$RUNNER_ARCH" == X64 ]]; then
             echo TAPO_NPM_DIFF_BEGIN
-            git diff --no-color -- package.json package-lock.json rebuild/package.json rebuild/package-lock.json
+            git diff --no-color -- package.json package-lock.json rebuild/package.json rebuild/package-lock.json tsconfig.json rebuild/tsconfig.json
             echo TAPO_NPM_DIFF_END
           fi
   python:
