@@ -24,17 +24,18 @@ jobs:
           set -euo pipefail
           test "$(node -p 'process.versions.node')" = 26.14.0
           npm view @camera.ui/sdk@1.5.2 version peerDependencies --json
-          npm view @camera.ui/cli@0.2.3 version peerDependencies --json
+          npm view @camera.ui/cli@0.2.4 version peerDependencies --json
           npm view @types/node@26.6.11 version
           npm ci
           (cd rebuild && npm ci)
           npm run typecheck && npm test
           for dir in . rebuild; do
-            (cd "$dir" && npm install -D -E @camera.ui/sdk@1.5.2 @camera.ui/cli@0.2.3 @types/node@26.6.11 && npm ci)
+            (cd "$dir" && npm install -D -E @camera.ui/sdk@1.5.2 @camera.ui/cli@0.2.4 @types/node@26.6.11 && npm ci)
           done
           npm run typecheck && npm test
           (cd rebuild && npm exec -- cui bundle)
           npm audit --audit-level=high
+          (cd rebuild && npm audit --audit-level=high)
           if [[ "$RUNNER_ARCH" == X64 ]]; then
             echo TAPO_NPM_DIFF_BEGIN
             git diff --no-color -- package.json package-lock.json rebuild/package.json rebuild/package-lock.json
