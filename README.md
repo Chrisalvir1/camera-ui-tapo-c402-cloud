@@ -2,6 +2,11 @@
 
 Plugin de Camera.UI para recibir video y audio directo de cámaras Tapo compatibles y publicar controles de cámara. La luz, los interruptores y la telemetría se entregan a otras integraciones de Camera.UI; el puente HOMEKIT 4K puede exportar los interruptores a Home Assistant por MQTT.
 
+## Versiones
+
+- **Estable:** [v1.0.8](https://github.com/Chrisalvir1/camera-ui-tapo-c402-cloud/releases/tag/v1.0.8), canal `latest`.
+- **Beta de mantenimiento:** [v1.1.0-beta.1](https://github.com/Chrisalvir1/camera-ui-tapo-c402-cloud/releases/tag/v1.1.0-beta.1), separada de la estable. Actualiza el worker a PyTapo 3.4.45 y python-kasa 0.13.0, y renueva el SDK y la CLI de Camera.UI. No cambia el esquema de perfiles ni el emparejamiento. [Notas completas](https://github.com/Chrisalvir1/camera-ui-tapo-c402-cloud/blob/v1.1.0-beta.1/docs/RELEASE_NOTES_1.1.0-beta.1.md).
+
 ## Actualización v1.0.8
 
 Corrige la distribución de v1.0.7 para que el bundle que Camera.UI ejecuta use realmente `pytapo==3.4.32`. La dependencia se instala en un directorio privado nuevo, sin sobrescribir el entorno anterior. Los perfiles existentes conservan su ID, credenciales, puertos y preferencias; no requiere volver a adoptar cámaras ni reconfigurar HomeKit. [Notas de versión](docs/RELEASE_NOTES_1.0.8.md).
