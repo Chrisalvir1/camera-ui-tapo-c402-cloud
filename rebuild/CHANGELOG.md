@@ -1,3 +1,12 @@
+# Cambios
+
+## [1.1.0-beta.1] - 2026-12-18
+
+- Actualiza PyTapo a 3.4.45 y conserva python-kasa 0.13.0, ambos estables. El worker se instala en un directorio privado versionado y no modifica el anterior.
+- Actualiza SDK Camera.UI a 1.5.6, CLI a 0.2.9, TypeScript a 7.1.2, tipos Node a 26.6.12 y Node LTS de CI a 26.15.1.
+- Verifica en CI la versión y el worker exactos dentro del ZIP de Camera.UI. Mantiene el nivel de protocolo 2 del paquete anterior.
+- No cambia perfiles, IDs, credenciales, fuente de video ni emparejamientos. La beta usa un canal separado de la estable.
+
 # 1.0.5
 
 - Añade el interruptor MQTT `Alarma manual sin detección`: activa y detiene el aviso manual sin modificar el armado por movimiento. Admite el nombre de comando nuevo de firmware Tapo y apaga su estado tras el temporizador de la cámara.
