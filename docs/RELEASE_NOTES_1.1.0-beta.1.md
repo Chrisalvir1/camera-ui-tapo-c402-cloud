@@ -1,4 +1,4 @@
-# Tapo C402 Cloud v1.0.9-beta.1
+# Tapo C402 Cloud v1.1.0-beta.1
 
 Beta de mantenimiento con dependencias directas estables verificadas el 18 de diciembre de 2026.
 

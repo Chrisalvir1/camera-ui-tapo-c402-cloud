@@ -4,9 +4,9 @@ Plugin de Camera.UI para recibir video y audio directo de cámaras Tapo compatib
 
 [![Versión estable en npm](https://img.shields.io/npm/v/@chrisalvir1/camera-ui-tapo-c402-cloud?label=Tapo%20estable)](https://github.com/Chrisalvir1/camera-ui-tapo-c402-cloud/releases/latest)
 
-## Beta de mantenimiento v1.0.9-beta.1
+## Beta de mantenimiento v1.1.0-beta.1
 
-Candidata con PyTapo 3.4.45, python-kasa 0.13.0, Camera.UI SDK 1.5.6, CLI 0.2.9 y TypeScript 7.1.2. La estable sigue siendo v1.0.8 mientras se valida la beta. [Notas de la beta](docs/RELEASE_NOTES_1.0.9-beta.1.md).
+Candidata con PyTapo 3.4.45, python-kasa 0.13.0, Camera.UI SDK 1.5.6, CLI 0.2.9 y TypeScript 7.1.2. La estable sigue siendo v1.0.8 mientras se valida la beta. [Notas de la beta](docs/RELEASE_NOTES_1.1.0-beta.1.md).
 
 ## Actualización v1.0.8
 
