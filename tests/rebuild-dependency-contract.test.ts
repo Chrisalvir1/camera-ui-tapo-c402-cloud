@@ -11,13 +11,13 @@ test('distributed Camera.UI bundle and telemetry setup pin the same PyTapo versi
   const requirements = source('python/requirements.txt');
   const setup = source('scripts/setup-telemetry.mjs');
 
-  assert.match(activeIndex, /pytapo==3\.4\.45/);
-  assert.match(activeIndex, /pytapo-3\.4\.45-kasa-0\.13\.0/);
-  assert.match(activeIndex, /version\("pytapo"\) == "3\.4\.45"/);
-  assert.match(activeWorker, /version\(\\"pytapo\\"\) != \\"3\.4\.45\\"/);
-  assert.match(rootWorker, /version\("pytapo"\) != "3\.4\.45"/);
-  assert.match(requirements, /^pytapo==3\.4\.45$/m);
-  assert.match(setup, /version\("pytapo"\) == "3\.4\.45"/);
+  assert.match(activeIndex, /pytapo==3\.4\.46/);
+  assert.match(activeIndex, /pytapo-3\.4\.46-kasa-0\.13\.0/);
+  assert.match(activeIndex, /version\("pytapo"\) == "3\.4\.46"/);
+  assert.match(activeWorker, /version\(\\"pytapo\\"\) != \\"3\.4\.46\\"/);
+  assert.match(rootWorker, /version\("pytapo"\) != "3\.4\.46"/);
+  assert.match(requirements, /^pytapo==3\.4\.46$/m);
+  assert.match(setup, /version\("pytapo"\) == "3\.4\.46"/);
 
   for (const text of [activeIndex, activeWorker, rootWorker, requirements, setup]) {
     assert.doesNotMatch(text, /3\.4\.31/);

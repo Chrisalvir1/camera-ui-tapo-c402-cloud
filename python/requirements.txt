@@ -1,2 +1,2 @@
-pytapo==3.4.45
+pytapo==3.4.46
 python-kasa==0.13.0

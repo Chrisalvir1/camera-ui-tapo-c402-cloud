@@ -1,5 +1,11 @@
 # Cambios
 
+## [1.1.0-beta.2] - 2026-12-21
+
+- Actualiza Camera.UI SDK a 1.5.7 y CLI a 0.2.10.
+- Actualiza PyTapo a 3.4.46 en el worker activo y su instalación privada; mantiene python-kasa 0.13.0.
+- No cambia perfiles, emparejamientos ni la fuente de vídeo.
+
 ## [1.1.0-beta.1] - 2026-12-18
 
 - Actualiza PyTapo a 3.4.45 y conserva python-kasa 0.13.0, ambos estables. El worker se instala en un directorio privado versionado y no modifica el anterior.
