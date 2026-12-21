@@ -1,4 +1,4 @@
-# Tapo C402 Cloud v1.1.0-beta.2
+# Tapo C402 Cloud v1.1.0-beta.3
 
 Beta de mantenimiento. PyTapo 3.4.46, python-kasa 0.13.0, Camera.UI SDK 1.5.7, CLI 0.2.10 y TypeScript 7.1.2. Conserva el requisito declarado de Camera.UI >=2.3.0, Node >=26.13.1 y <27, y protocolo de plugin 2.
 

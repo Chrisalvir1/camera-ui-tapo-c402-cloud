@@ -1,5 +1,9 @@
 # Cambios
 
+## [1.1.0-beta.3] - 2026-12-21
+
+- Recupera el Frame Worker de las C402 tras actualizar o reiniciar el plugin en caliente. El watchdog reconecta al detectar vídeo y espera tres fallos consecutivos antes de desconectar.
+
 ## [1.1.0-beta.2] - 2026-12-21
 
 - Actualiza Camera.UI SDK a 1.5.7 y CLI a 0.2.10.

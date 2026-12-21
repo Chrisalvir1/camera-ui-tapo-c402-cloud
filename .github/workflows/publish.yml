@@ -61,6 +61,10 @@ jobs:
         working-directory: ./rebuild
         run: npm ci
 
+      - name: Test C402 Frame Worker watchdog
+        working-directory: ./rebuild
+        run: node --test tests/watchdog.test.ts
+
       - name: Build plugin bundle
         working-directory: ./rebuild
         run: npx cui bundle
@@ -85,16 +89,8 @@ jobs:
             *-*) echo "Unsupported prerelease channel: $package_version" >&2; exit 1 ;;
             *) npm_tag=latest ;;
           esac
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
-            echo "Publishing with NPM_TOKEN secret..."
-            npm config set //registry.npmjs.org/:_authToken "$NODE_AUTH_TOKEN"
-            npm publish --access public --tag "$npm_tag"
-          else
-            echo "Publishing via GitHub Actions OIDC Trusted Publishing..."
-            npm publish --provenance --access public --tag "$npm_tag"
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          echo "Publishing via GitHub Actions OIDC Trusted Publishing..."
+          npm publish --provenance --access public --tag "$npm_tag"
 
       - name: Publish GitHub release after npm
         if: github.ref_type == 'tag'
