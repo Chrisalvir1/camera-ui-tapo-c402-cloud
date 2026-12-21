@@ -1,7 +1,7 @@
 {
   "name": "@chrisalvir1/camera-ui-tapo-c402-cloud",
   "displayName": "Tapo C402 Cloud",
-  "version": "1.1.0-beta.1",
+  "version": "1.1.0-beta.2",
   "description": "Tapo C402 LAN stream and real telemetry plugin with direct media bridge for Camera.UI.",
   "author": "Chrisalvir",
   "license": "MIT",
@@ -42,8 +42,8 @@
     "x64"
   ],
   "devDependencies": {
-    "@camera.ui/cli": "0.2.9",
-    "@camera.ui/sdk": "1.5.6",
+    "@camera.ui/cli": "0.2.10",
+    "@camera.ui/sdk": "1.5.7",
     "@types/node": "26.6.12",
     "typescript": "7.1.2"
   },
