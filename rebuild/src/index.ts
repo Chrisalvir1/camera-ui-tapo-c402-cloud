@@ -107,7 +107,7 @@ function resolvePythonPath(customPath?: string): string {
 
 const verifyPytapo = [
   'from importlib.metadata import version',
-  'assert version("pytapo") == "3.4.43"',
+  'assert version("pytapo") == "3.4.46"',
   'from pytapo import Tapo',
 ].join('\n');
 
@@ -116,7 +116,7 @@ function preparePytapo(python: string, storagePath: string): NodeJS.ProcessEnv {
   const check = (pythonEnv: NodeJS.ProcessEnv) =>
     spawnSync(python, ['-c', verifyPytapo], { env: pythonEnv, timeout: 8000 }).status === 0;
 
-  const target = join(storagePath, 'pytapo-3.4.43-kasa-0.13.0');
+  const target = join(storagePath, 'pytapo-3.4.46-kasa-0.13.0');
   const runtimeEnv = { ...env, PYTHONPATH: target };
   if (check(runtimeEnv)) return runtimeEnv;
 
@@ -124,7 +124,7 @@ function preparePytapo(python: string, storagePath: string): NodeJS.ProcessEnv {
   const stage = mkdtempSync(join(storagePath, '.pytapo-'));
   try {
     const download = spawnSync(python, ['-m', 'pip', '--isolated', 'install', '--target', stage,
-      'pytapo==3.4.43', 'python-kasa==0.13.0'], { env: { ...process.env, PYTHONPATH: '' }, timeout: 60000 });
+      'pytapo==3.4.46', 'python-kasa==0.13.0'], { env: { ...process.env, PYTHONPATH: '' }, timeout: 60000 });
     if (download.status !== 0) throw new Error('No se pudieron instalar las dependencias privadas de Tapo.');
     if (!check({ ...env, PYTHONPATH: stage })) throw new Error('El proceso Python no pudo importar Tapo desde la instalación privada.');
     rmSync(target, { recursive: true, force: true });
@@ -139,6 +139,8 @@ export default class TapoC402Cloud extends BasePlugin<PluginSettings> {
   private readonly cameras = new Map<string, CameraDevice>();
   private readonly bridges = new Map<string, BridgeHandle>();
   private readonly telemetries = new Map<string, CameraTelemetry>();
+  private timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private generations = new Map<string, number>();
   private stopping = false;
 
   constructor(logger: LoggerService, api: PluginAPI, storage: DeviceStorage<PluginSettings>) {
@@ -310,7 +312,10 @@ export default class TapoC402Cloud extends BasePlugin<PluginSettings> {
   }
 
   async onCameraAdded(camera: CameraDevice): Promise<void> {
-    await this.onCameraReleased(camera.id);
+    const release = this.onCameraReleased(camera.id);
+    const releasedGeneration = this.generations.get(camera.id) ?? 0;
+    await release;
+    if (this.stopping || this.generations.get(camera.id) !== releasedGeneration) return;
     const values = this.storage.values;
     const owned = this.profiles().find(candidate => cameraNativeId(candidate) === camera.nativeId);
     const external = camera.id === values.c120LightCameraId && values.c120LightHost && values.password
@@ -334,6 +339,14 @@ export default class TapoC402Cloud extends BasePlugin<PluginSettings> {
         return bridge.streamUrl;
       },
     });
+
+    if (this.stopping || this.cameras.get(camera.id) !== camera ||
+        this.generations.get(camera.id) !== releasedGeneration) return;
+    if (owned) {
+      const generation = releasedGeneration + 1;
+      this.generations.set(camera.id, generation);
+      void this.monitorCamera(camera, generation, 0);
+    }
 
     let python = resolvePythonPath(typeof values.python === 'string' ? values.python : undefined);
     const storagePath = (this.api as PluginAPI & { storagePath?: string }).storagePath
@@ -366,7 +379,40 @@ export default class TapoC402Cloud extends BasePlugin<PluginSettings> {
     });
   }
 
+  private async monitorCamera(camera: CameraDevice, generation: number, failures: number): Promise<void> {
+    const active = () => !this.stopping && this.cameras.get(camera.id) === camera &&
+      this.generations.get(camera.id) === generation;
+    if (!active()) return;
+
+    try {
+      const probe = await camera.streamSource.probeStream({ video: true, audio: true }, true);
+      if (!active()) return;
+      if (!probe?.video.length) throw new Error('Sin pista de vídeo.');
+      await camera.connect();
+      failures = 0;
+    } catch {
+      if (!active()) return;
+      failures++;
+      if (failures >= 3) {
+        try {
+          await camera.disconnect();
+        } catch {
+          // Keep retrying if Camera.UI cannot disconnect the camera.
+        }
+      }
+    }
+
+    if (!active()) return;
+    const delay = failures === 0 ? 30_000 : Math.min(60_000, 5_000 * 2 ** Math.min(failures - 1, 4));
+    const timer = setTimeout(() => { void this.monitorCamera(camera, generation, failures); }, delay);
+    timer.unref();
+    this.timers.set(camera.id, timer);
+  }
+
   async onCameraReleased(cameraId: string): Promise<void> {
+    clearTimeout(this.timers.get(cameraId));
+    this.timers.delete(cameraId);
+    this.generations.set(cameraId, (this.generations.get(cameraId) ?? 0) + 1);
     this.cameras.delete(cameraId);
     const bridge = this.bridges.get(cameraId);
     this.bridges.delete(cameraId);
@@ -380,7 +426,7 @@ export default class TapoC402Cloud extends BasePlugin<PluginSettings> {
   private async shutdown(): Promise<void> {
     if (this.stopping) return;
     this.stopping = true;
-    const ids = [...new Set([...this.bridges.keys(), ...this.telemetries.keys(), ...this.cameras.keys()])];
+    const ids = [...new Set([...this.bridges.keys(), ...this.telemetries.keys(), ...this.cameras.keys(), ...this.timers.keys()])];
     await Promise.all(ids.map(id => this.onCameraReleased(id)));
   }
 }

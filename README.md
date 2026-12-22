@@ -2,10 +2,11 @@
 
 Plugin de Camera.UI para recibir video y audio directo de cámaras Tapo compatibles y publicar controles de cámara. La luz, los interruptores y la telemetría se entregan a otras integraciones de Camera.UI; el puente HOMEKIT 4K puede exportar los interruptores a Home Assistant por MQTT.
 
-## Versiones
+[![Versión estable en npm](https://img.shields.io/npm/v/@chrisalvir1/camera-ui-tapo-c402-cloud?label=Tapo%20estable)](https://github.com/Chrisalvir1/camera-ui-tapo-c402-cloud/releases/latest)
 
-- **Estable:** [v1.0.8](https://github.com/Chrisalvir1/camera-ui-tapo-c402-cloud/releases/tag/v1.0.8), canal `latest`.
-- **Beta de mantenimiento:** [v1.1.0-beta.1](https://github.com/Chrisalvir1/camera-ui-tapo-c402-cloud/releases/tag/v1.1.0-beta.1), separada de la estable. Actualiza el worker a PyTapo 3.4.45 y python-kasa 0.13.0, y renueva el SDK y la CLI de Camera.UI. No cambia el esquema de perfiles ni el emparejamiento. [Notas completas](https://github.com/Chrisalvir1/camera-ui-tapo-c402-cloud/blob/v1.1.0-beta.1/docs/RELEASE_NOTES_1.1.0-beta.1.md).
+## Versión estable v1.1.0
+
+Recupera el Frame Worker de la C402 tras actualizar o reiniciar el plugin en caliente e incluye dependencias estables actualizadas: PyTapo 3.4.46, python-kasa 0.13.0, Camera.UI SDK 1.5.7, CLI 0.2.10 y TypeScript 7.1.2. Conserva perfiles, IDs, credenciales, fuentes de vídeo y emparejamientos. [Notas de versión](docs/RELEASE_NOTES_1.1.0.md).
 
 ## Actualización v1.0.8
 
@@ -27,7 +28,7 @@ Los controles de privacidad, movimiento, personas, mascotas, vehículos, LED y m
 
 ## Configuración
 
-Para leer controles Tapo se necesita la contraseña de la cuenta TP-Link ID guardada en Camera.UI, `pytapo==3.4.32` y Python compatible. El plugin no necesita publicar credenciales ni contraseñas en MQTT. Las lecturas por sí solas no accionan los controles.
+Para leer controles Tapo se necesita la contraseña de la cuenta TP-Link ID guardada en Camera.UI y Python compatible. El plugin prepara las dependencias en un directorio privado por versión. El plugin no necesita publicar credenciales ni contraseñas en MQTT. Las lecturas por sí solas no accionan los controles.
 
 ## Desarrollo
 

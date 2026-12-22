@@ -1,3 +1,29 @@
+# Cambios
+
+## [1.1.0] - 2026-12-21
+
+- Versión estable basada en `v1.1.0-beta.3`, validada en hardware real en Camera.UI.
+- Recupera el Frame Worker de las C402 tras actualizar o reiniciar el plugin en caliente. El watchdog reconecta al detectar vídeo y espera tres fallos consecutivos antes de desconectar.
+- Actualiza PyTapo a 3.4.46, python-kasa a 0.13.0, Camera.UI SDK a 1.5.7, CLI a 0.2.10, TypeScript a 7.1.2, `@types/node` a 26.6.12 y Node LTS de CI a 26.15.1.
+- Conserva perfiles, IDs, credenciales, fuente de vídeo, emparejamientos HomeKit y el nivel de protocolo 2.
+
+## [1.1.0-beta.3] - 2026-12-21
+
+- Recupera el Frame Worker de las C402 tras actualizar o reiniciar el plugin en caliente. El watchdog reconecta al detectar vídeo y espera tres fallos consecutivos antes de desconectar.
+
+## [1.1.0-beta.2] - 2026-12-21
+
+- Actualiza Camera.UI SDK a 1.5.7 y CLI a 0.2.10.
+- Actualiza PyTapo a 3.4.46 en el worker activo y su instalación privada; mantiene python-kasa 0.13.0.
+- No cambia perfiles, emparejamientos ni la fuente de vídeo.
+
+## [1.1.0-beta.1] - 2026-12-18
+
+- Actualiza PyTapo a 3.4.45 y conserva python-kasa 0.13.0, ambos estables. El worker se instala en un directorio privado versionado y no modifica el anterior.
+- Actualiza SDK Camera.UI a 1.5.6, CLI a 0.2.9, TypeScript a 7.1.2, tipos Node a 26.6.12 y Node LTS de CI a 26.15.1.
+- Verifica en CI la versión y el worker exactos dentro del ZIP de Camera.UI. Mantiene el nivel de protocolo 2 del paquete anterior.
+- No cambia perfiles, IDs, credenciales, fuente de video ni emparejamientos. La beta usa un canal separado de la estable.
+
 # 1.0.5
 
 - Añade el interruptor MQTT `Alarma manual sin detección`: activa y detiene el aviso manual sin modificar el armado por movimiento. Admite el nombre de comando nuevo de firmware Tapo y apaga su estado tras el temporizador de la cámara.
